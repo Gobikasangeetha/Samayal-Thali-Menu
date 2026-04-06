@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weekly Menu – Samayal Thali</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* PAGE HERO */
+    .page-hero {
+      background: linear-gradient(135deg, #FF8C42 0%, #FFD447 50%, #FF6B00 100%);
+      padding: 5rem 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.12) 2px, transparent 2px);
+      background-size: 35px 35px;
+    }
+    .page-hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 900; color: white;
+      margin-bottom: 0.6rem;
+      position: relative;
+    }
+    .page-hero p { color: rgba(255,255,255,0.88); font-size: 1rem; position: relative; }
+
+    /* TAB SWITCHER */
+    .tab-wrap {
+      background: white;
+      border-radius: 60px;
+      display: inline-flex;
+      padding: 5px;
+      box-shadow: 0 4px 20px rgba(255,107,0,0.15);
+      margin: 2rem auto;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 12px 32px; font-family: var(--font-body);
+      font-weight: 600; font-size: 0.95rem;
+      border: none; border-radius: 50px;
+      cursor: pointer; transition: all 0.25s;
+      background: transparent; color: var(--medium-brown);
+    }
+    .tab-btn.active-veg {
+      background: linear-gradient(135deg, #1A7F3C, #4CAF50);
+      color: white;
+      box-shadow: 0 4px 14px rgba(26,127,60,0.35);
+    }
+    .tab-btn.active-nonveg {
+      background: linear-gradient(135deg, #C0392B, #E74C3C);
+      color: white;
+      box-shadow: 0 4px 14px rgba(192,57,43,0.35);
+    }
+
+    /* LEGEND */
+    .legend {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; font-weight: 500; color: var(--medium-brown);
+    }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+
+    /* MENU GRID */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* DAY CARD */
+    .day-card {
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: all 0.3s;
+      border: 1.5px solid transparent;
+    }
+    .day-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-warm);
+      border-color: var(--turmeric);
+    }
+    .day-header {
+      padding: 1rem 1.3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #FFF3E0, #FFE8C0);
+      border-bottom: 2px solid var(--turmeric);
+    }
+    .day-name {
+      font-family: var(--font-head);
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--deep-brown);
+    }
+    .day-emoji { font-size: 1.6rem; }
+    .day-body { padding: 1.2rem 1.3rem; }
+
+    /* MEAL ROWS */
+    .meal-row {
+      display: flex; gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #f0e8dc;
+    }
+    .meal-row:last-child { border-bottom: none; }
+    .meal-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-top: 6px; flex-shrink: 0;
+    }
+    .dot-breakfast { background: #FF8C42; }
+    .dot-lunch { background: #4CAF50; }
+    .dot-dinner { background: #3498DB; }
+    .dot-snack { background: #9B59B6; }
+    .meal-info { flex: 1; }
+    .meal-type {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--light-brown); margin-bottom: 2px;
+    }
+    .meal-name { font-size: 0.9rem; font-weight: 600; color: var(--deep-brown); line-height: 1.3; }
+    .meal-desc { font-size: 0.78rem; color: var(--medium-brown); margin-top: 2px; line-height: 1.4; }
+
+    /* SNACK chip */
+    .snack-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #F3E8FF; color: #7B2FB5;
+      border-radius: 20px; padding: 3px 12px;
+      font-size: 0.78rem; font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* SPECIAL BANNER - Sunday */
+    .special-banner {
+      background: linear-gradient(135deg, #FF6B00, #FF4E6A);
+      color: white; font-size: 0.75rem; font-weight: 600;
+      padding: 4px 12px; border-radius: 0;
+      text-align: center; letter-spacing: 0.5px;
+    }
+
+    /* WEEK SUMMARY */
+    .week-summary {
+      background: white; border-radius: var(--radius);
+      padding: 2rem; box-shadow: var(--shadow-card);
+      margin-top: 3rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.5rem; text-align: center;
+    }
+    .summary-num { font-family: var(--font-head); font-size: 2.2rem; font-weight: 900; color: var(--saffron); }
+    .summary-label { font-size: 0.85rem; color: var(--medium-brown); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><span>🍛</span> Samayal Thali</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html" class="active">Menu</a></li>
+    <li><a href="booking.html">Book Plan</a></li>
+    <li><a href="admin.html">Admin</a></li>
+    <li><a href="booking.html" class="nav-cta">Subscribe Now</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>🍛 Weekly Tamil Nadu Menu</h1>
+  <p>Fresh, authentic, and rotated weekly — Breakfast, Lunch, Dinner & Snack</p>
+</div>
+
+<div class="container" style="padding-top:1rem;padding-bottom:4rem;">
+
+  <!-- TAB SWITCH -->
+  <div style="text-align:center;">
+    <div class="tab-wrap">
+      <button class="tab-btn active-veg" id="tab-veg" onclick="switchTab('veg')">🟢 Vegetarian</button>
+      <button class="tab-btn" id="tab-nonveg" onclick="switchTab('nonveg')">🔴 Non-Vegetarian</button>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-breakfast"></div>Breakfast</div>
+    <div class="legend-item"><div class="legend-dot dot-lunch"></div>Lunch</div>
+    <div class="legend-item"><div class="legend-dot dot-dinner"></div>Dinner</div>
+    <div class="legend-item"><div class="legend-dot dot-snack"></div>Evening Snack</div>
+  </div>
+
+  <!-- CURRENT TAG -->
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <span id="current-tag" class="badge badge-veg">🟢 Vegetarian Menu</span>
+  </div>
+
+  <!-- MENU GRID -->
+  <div class="menu-grid" id="menu-grid"></div>
+
+  <!-- WEEK SUMMARY -->
+  <div class="week-summary">
+    <div><div class="summary-num">21</div><div class="summary-label">Meals per Week</div></div>
+    <div><div class="summary-num">7</div><div class="summary-label">Evening Snacks</div></div>
+    <div><div class="summary-num">100%</div><div class="summary-label">Fresh Daily</div></div>
+    <div><div class="summary-num">0</div><div class="summary-label">Preservatives</div></div>
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center mt-3">
+    <a href="booking.html" class="btn btn-primary" style="font-size:1.05rem;padding:15px 36px;">🍽️ Subscribe to This Menu</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🍛 Samayal Thali</div>
+  <p>Authentic Tamil Nadu meals, delivered with love.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="booking.html">Book Plan</a>
+    <a href="admin.html">Admin</a>
+  </div>
+  <p style="font-size:0.8rem;margin-top:1rem;opacity:0.5;">© 2025 Samayal Thali. Made with ❤️ in Tamil Nadu.</p>
+</footer>
+
+<script src="js/menu.js"></script>
+<script src="js/storage.js"></script>
+<script>
+  let currentTab = 'veg';
+
+  function renderMenu(type) {
+    const data = MENU_DATA[type];
+    const grid = document.getElementById('menu-grid');
+    grid.innerHTML = data.map((d, i) => `
+      <div class="day-card fade-in" style="animation-delay:${i * 0.07}s">
+        ${d.day === 'Sunday' ? '<div class="special-banner">🎉 Sunday Special!</div>' : ''}
+        <div class="day-header">
+          <div>
+            <div class="day-name">${d.day}</div>
+          </div>
+          <div class="day-emoji">${d.emoji}</div>
+        </div>
+        <div class="day-body">
+          <div class="meal-row">
+            <div class="meal-dot dot-breakfast"></div>
+            <div class="meal-info">
+              <div class="meal-type">Breakfast</div>
+              <div class="meal-name">${d.breakfast.name}</div>
+              <div class="meal-desc">${d.breakfast.desc}</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <div class="meal-dot dot-lunch"></div>
+            <div class="meal-info">
+              <div class="meal-type">Lunch</div>
+              <div class="meal-name">${d.lunch.name}</div>
+              <div class="meal-desc">${d.lunch.desc}</div>
+            </div>
+          </div>
+          <div class="meal-row">
+            <div class="meal-dot dot-dinner"></div>
+            <div class="meal-info">
+              <div class="meal-type">Dinner</div>
+              <div class="meal-name">${d.dinner.name}</div>
+              <div class="meal-desc">${d.dinner.desc}</div>
+            </div>
+          </div>
+          <div>
+            <span class="snack-chip">🍴 ${d.snack}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function switchTab(type) {
+    currentTab = type;
+    document.getElementById('tab-veg').className = 'tab-btn' + (type === 'veg' ? ' active-veg' : '');
+    document.getElementById('tab-nonveg').className = 'tab-btn' + (type === 'nonveg' ? ' active-nonveg' : '');
+    const tag = document.getElementById('current-tag');
+    tag.className = type === 'veg' ? 'badge badge-veg' : 'badge badge-nonveg';
+    tag.textContent = type === 'veg' ? '🟢 Vegetarian Menu' : '🔴 Non-Vegetarian Menu';
+    renderMenu(type);
+  }
+
+  renderMenu('veg');
+</script>
+</body>
+</html>

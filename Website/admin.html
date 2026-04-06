@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard – Samayal Thali</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .page-hero {
+      background: linear-gradient(135deg, #2C1A0E 0%, #6B3A2A 50%, #FF8C42 100%);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.06) 2px, transparent 2px);
+      background-size: 35px 35px;
+    }
+    .page-hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900; color: white;
+      margin-bottom: 0.5rem; position: relative;
+    }
+    .page-hero p { color: rgba(255,255,255,0.8); position: relative; }
+
+    /* LOGIN GATE */
+    .login-gate {
+      max-width: 400px; margin: 4rem auto;
+      background: white; border-radius: var(--radius);
+      padding: 2.5rem; text-align: center;
+      box-shadow: var(--shadow-warm);
+    }
+    .login-gate h2 { font-family: var(--font-head); color: var(--deep-brown); margin-bottom: 0.5rem; }
+    .login-gate p { color: var(--medium-brown); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .login-input {
+      width: 100%; padding: 12px 16px; margin-bottom: 1rem;
+      border: 1.5px solid #e8ddd0; border-radius: var(--radius-sm);
+      font-size: 1rem; outline: none; font-family: var(--font-body);
+      text-align: center; letter-spacing: 4px;
+    }
+    .login-input:focus { border-color: var(--saffron); }
+
+    /* STATS CARDS */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: white; border-radius: var(--radius-sm);
+      padding: 1.2rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      border-left: 4px solid var(--turmeric);
+    }
+    .stat-card.green { border-left-color: #4CAF50; }
+    .stat-card.red { border-left-color: #E74C3C; }
+    .stat-card.blue { border-left-color: #3498DB; }
+    .stat-num { font-family: var(--font-head); font-size: 2rem; font-weight: 900; color: var(--deep-brown); }
+    .stat-label { font-size: 0.82rem; color: var(--medium-brown); margin-top: 4px; }
+
+    /* FILTERS */
+    .filters-bar {
+      background: white; border-radius: var(--radius-sm);
+      padding: 1rem 1.5rem; margin-bottom: 1.5rem;
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-select {
+      padding: 8px 14px; border: 1.5px solid #e8ddd0;
+      border-radius: 20px; font-family: var(--font-body);
+      font-size: 0.88rem; color: var(--deep-brown);
+      background: white; cursor: pointer; outline: none;
+    }
+    .filter-select:focus { border-color: var(--saffron); }
+    .search-input {
+      flex: 1; min-width: 180px;
+      padding: 8px 14px; border: 1.5px solid #e8ddd0;
+      border-radius: 20px; font-family: var(--font-body);
+      font-size: 0.88rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--saffron); }
+    .export-btn {
+      margin-left: auto; padding: 8px 18px;
+      background: var(--teal); color: white;
+      border: none; border-radius: 20px;
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; font-family: var(--font-body);
+    }
+
+    /* TABLE */
+    .table-wrap {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead tr {
+      background: linear-gradient(135deg, #2C1A0E, #6B3A2A);
+      color: white;
+    }
+    thead th {
+      padding: 14px 16px; text-align: left;
+      font-size: 0.82rem; font-weight: 600;
+      letter-spacing: 0.5px; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid #f5ede4; transition: background 0.15s; }
+    tbody tr:hover { background: #FFF8EE; }
+    tbody tr:last-child { border-bottom: none; }
+    td {
+      padding: 13px 16px; font-size: 0.88rem;
+      color: var(--deep-brown); vertical-align: middle;
+    }
+
+    /* STATUS BADGE */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .status-active { background: #E8F8EE; color: #1A7F3C; }
+    .status-cancelled { background: #FEE8E8; color: #C0392B; }
+    .status-paused { background: #FFF3E0; color: #E65100; }
+
+    /* PLAN PILL */
+    .plan-pill {
+      display: inline-block;
+      padding: 3px 10px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-basic { background: #E8F8EE; color: #1A7F3C; }
+    .pill-healthy { background: #FFF3E0; color: #E65100; }
+    .pill-choice { background: #FEE8E8; color: #9B1B30; }
+
+    /* ACTIONS */
+    .action-btn {
+      padding: 5px 12px; font-size: 0.78rem; font-weight: 600;
+      border: none; border-radius: 8px; cursor: pointer; margin-right: 4px;
+      font-family: var(--font-body);
+    }
+    .btn-cancel-sub { background: #FEE8E8; color: #C0392B; }
+    .btn-activate { background: #E8F8EE; color: #1A7F3C; }
+    .btn-delete { background: #F5F5F5; color: #888; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem;
+      color: var(--medium-brown);
+    }
+    .empty-state .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+    .empty-state p { font-size: 1rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><span>🍛</span> Samayal Thali</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="booking.html">Book Plan</a></li>
+    <li><a href="admin.html" class="active">Admin</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>🔧 Admin Dashboard</h1>
+  <p>Manage all subscriptions and bookings</p>
+</div>
+
+<!-- LOGIN GATE -->
+<div id="login-gate" class="container">
+  <div class="login-gate">
+    <div style="font-size:3rem;margin-bottom:1rem;">🔒</div>
+    <h2>Admin Access</h2>
+    <p>Enter the admin password to view the dashboard.</p>
+    <input type="password" class="login-input" id="pwd-input" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPwd()"/>
+    <button class="btn btn-primary" style="width:100%;" onclick="checkPwd()">Login →</button>
+    <p style="font-size:0.75rem;color:var(--light-brown);margin-top:1rem;">Default password: admin123</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+  <div class="container" style="padding-top:2rem;padding-bottom:4rem;">
+
+    <!-- STATS -->
+    <div class="admin-stats" id="admin-stats"></div>
+
+    <!-- FILTERS -->
+    <div class="filters-bar">
+      <input type="text" class="search-input" id="search-input" placeholder="🔍 Search by name or phone…" oninput="renderTable()"/>
+      <select class="filter-select" id="filter-plan" onchange="renderTable()">
+        <option value="">All Plans</option>
+        <option value="basic">Basic Plan</option>
+        <option value="healthy">Healthy Plan</option>
+        <option value="choice">Choice Plan</option>
+      </select>
+      <select class="filter-select" id="filter-pref" onchange="renderTable()">
+        <option value="">All Preferences</option>
+        <option value="veg">Vegetarian</option>
+        <option value="nonveg">Non-Vegetarian</option>
+      </select>
+      <select class="filter-select" id="filter-status" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <button class="export-btn" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Booking ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Plan</th>
+            <th>Preference</th>
+            <th>Area</th>
+            <th>Start Date</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <div class="empty-icon">📋</div>
+        <p>No bookings found. <a href="booking.html" style="color:var(--saffron);">Create one →</a></p>
+      </div>
+    </div>
+
+    <!-- LOGOUT -->
+    <div style="margin-top:2rem;text-align:right;">
+      <button class="btn btn-secondary" onclick="logout()">🔒 Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🍛 Samayal Thali</div>
+  <p>Admin panel — Samayal Thali</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="menu.html">Menu</a>
+    <a href="booking.html">Book Plan</a>
+  </div>
+</footer>
+
+<script src="js/menu.js"></script>
+<script src="js/storage.js"></script>
+<script>
+  const ADMIN_PWD = 'admin123';
+
+  function checkPwd() {
+    const val = document.getElementById('pwd-input').value;
+    if (val === ADMIN_PWD) {
+      document.getElementById('login-gate').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      renderStats();
+      renderTable();
+    } else {
+      showToast('Incorrect password!', true);
+      document.getElementById('pwd-input').value = '';
+    }
+  }
+
+  function logout() {
+    document.getElementById('login-gate').style.display = 'block';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('pwd-input').value = '';
+  }
+
+  function renderStats() {
+    const all = getBookings();
+    const active = all.filter(b => b.status === 'Active');
+    const revenue = active.reduce((s, b) => s + (b.price || 0), 0);
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">${all.length}</div><div class="stat-label">Total Bookings</div></div>
+      <div class="stat-card green"><div class="stat-num">${active.length}</div><div class="stat-label">Active Subscribers</div></div>
+      <div class="stat-card blue"><div class="stat-num">₹${revenue.toLocaleString('en-IN')}</div><div class="stat-label">Monthly Revenue</div></div>
+      <div class="stat-card red"><div class="stat-num">${all.filter(b=>b.status==='Cancelled').length}</div><div class="stat-label">Cancelled</div></div>
+    `;
+  }
+
+  function renderTable() {
+    let data = getBookings();
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const plan = document.getElementById('filter-plan').value;
+    const pref = document.getElementById('filter-pref').value;
+    const status = document.getElementById('filter-status').value;
+
+    if (search) data = data.filter(b => b.name.toLowerCase().includes(search) || b.phone.includes(search));
+    if (plan) data = data.filter(b => b.plan === plan);
+    if (pref) data = data.filter(b => b.pref === pref);
+    if (status) data = data.filter(b => b.status === status);
+
+    const tbody = document.getElementById('table-body');
+    const empty = document.getElementById('empty-state');
+
+    if (!data.length) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = data.map((b, i) => `
+      <tr>
+        <td style="color:var(--light-brown);font-weight:600;">${i + 1}</td>
+        <td style="font-family:monospace;font-size:0.8rem;color:var(--saffron);">${b.id}</td>
+        <td><strong>${b.name}</strong></td>
+        <td>${b.phone}</td>
+        <td><span class="plan-pill pill-${b.plan}">${getPlanName(b.plan)}</span></td>
+        <td>
+          <span class="badge ${b.pref==='veg'?'badge-veg':'badge-nonveg'}">
+            ${b.pref==='veg'?'🟢 Veg':'🔴 Non-Veg'}
+          </span>
+        </td>
+        <td>${b.area || '—'}</td>
+        <td>${formatDate(b.startDate)}</td>
+        <td style="font-weight:700;color:var(--saffron);">₹${(b.price||0).toLocaleString('en-IN')}</td>
+        <td>
+          <span class="status-badge ${b.status==='Active'?'status-active':'status-cancelled'}">
+            ${b.status==='Active'?'● Active':'✕ Cancelled'}
+          </span>
+        </td>
+        <td>
+          ${b.status==='Active'
+            ? `<button class="action-btn btn-cancel-sub" onclick="changeStatus('${b.id}','Cancelled')">Cancel</button>`
+            : `<button class="action-btn btn-activate" onclick="changeStatus('${b.id}','Active')">Activate</button>`
+          }
+          <button class="action-btn btn-delete" onclick="removeBooking('${b.id}')">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function changeStatus(id, status) {
+    updateBookingStatus(id, status);
+    renderStats();
+    renderTable();
+    showToast(`Booking ${status === 'Active' ? 'activated' : 'cancelled'} successfully.`);
+  }
+
+  function removeBooking(id) {
+    if (!confirm('Delete this booking permanently?')) return;
+    deleteBooking(id);
+    renderStats();
+    renderTable();
+    showToast('Booking deleted.');
+  }
+
+  function exportCSV() {
+    const data = getBookings();
+    if (!data.length) { showToast('No bookings to export.', true); return; }
+    const headers = ['ID','Name','Phone','Plan','Preference','Area','Start Date','Price','Status','Booked At'];
+    const rows = data.map(b => [
+      b.id, b.name, b.phone, getPlanName(b.plan),
+      b.pref==='veg'?'Vegetarian':'Non-Veg',
+      b.area || '', formatDate(b.startDate),
+      '₹'+b.price, b.status, formatDate(b.bookedAt)
+    ]);
+    const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'samayal-bookings.csv';
+    a.click();
+    showToast('CSV exported!');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Your Plan – Samayal Thali</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .page-hero {
+      background: linear-gradient(135deg, #FF4E6A 0%, #FF8C42 50%, #FFD447 100%);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.1) 2px, transparent 2px);
+      background-size: 35px 35px;
+    }
+    .page-hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900; color: white;
+      margin-bottom: 0.5rem; position: relative;
+    }
+    .page-hero p { color: rgba(255,255,255,0.88); position: relative; }
+
+    /* BOOKING LAYOUT */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      align-items: start;
+      padding: 3rem 0;
+    }
+
+    /* PLAN SELECTOR */
+    .plan-selector-title {
+      font-family: var(--font-head);
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--deep-brown); margin-bottom: 1rem;
+    }
+    .plan-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem; }
+    .plan-option {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 18px;
+      background: white; border-radius: var(--radius-sm);
+      border: 2px solid #e8ddd0;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: var(--shadow-card);
+    }
+    .plan-option:hover { border-color: var(--turmeric); transform: translateX(4px); }
+    .plan-option.selected { border-color: var(--saffron); background: #FFF8EE; }
+    .plan-option-icon { font-size: 2rem; }
+    .plan-option-info { flex: 1; }
+    .plan-option-name { font-weight: 700; font-size: 1rem; color: var(--deep-brown); }
+    .plan-option-meals { font-size: 0.82rem; color: var(--medium-brown); margin-top: 2px; }
+    .plan-option-price { font-family: var(--font-head); font-size: 1.4rem; font-weight: 900; color: var(--saffron); }
+    .plan-option-radio {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--light-brown);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .plan-option.selected .plan-option-radio {
+      border-color: var(--saffron); background: var(--saffron);
+    }
+    .plan-option.selected .plan-option-radio::after {
+      content: '✓'; color: white; font-size: 0.75rem; font-weight: 700;
+    }
+    .popular-pill {
+      background: linear-gradient(135deg, var(--saffron), var(--rose));
+      color: white; font-size: 0.68rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 10px; margin-left: 6px;
+    }
+
+    /* PREFERENCE TOGGLE */
+    .pref-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem;
+    }
+    .pref-btn {
+      padding: 14px; font-size: 0.95rem; font-weight: 600;
+      border-radius: var(--radius-sm); border: 2px solid #e8ddd0;
+      background: white; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .pref-btn.selected-veg { border-color: #1A7F3C; background: #E8F8EE; color: #1A7F3C; }
+    .pref-btn.selected-nonveg { border-color: #C0392B; background: #FEE8E8; color: #C0392B; }
+
+    /* FORM CARD */
+    .form-card {
+      background: white; border-radius: var(--radius);
+      padding: 2rem; box-shadow: var(--shadow-card);
+      position: sticky; top: 85px;
+    }
+    .form-card h3 {
+      font-family: var(--font-head); font-size: 1.3rem; font-weight: 700;
+      color: var(--deep-brown); margin-bottom: 1.5rem;
+      padding-bottom: 1rem; border-bottom: 2px dashed #f0e8dc;
+    }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label {
+      display: block; font-size: 0.85rem; font-weight: 600;
+      color: var(--medium-brown); margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%; padding: 11px 14px;
+      font-family: var(--font-body); font-size: 0.95rem;
+      border: 1.5px solid #e8ddd0; border-radius: var(--radius-sm);
+      background: #FFFDF9; color: var(--deep-brown);
+      transition: border-color 0.2s; outline: none;
+    }
+    .form-input:focus { border-color: var(--saffron); background: #FFF8EE; }
+    .form-input::placeholder { color: #C0A898; }
+    .form-input.error { border-color: #C0392B; background: #FFF0EE; }
+
+    /* ORDER SUMMARY */
+    .order-summary {
+      background: linear-gradient(135deg, #FFF3E0, #FFE8C0);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px; margin-bottom: 1.2rem;
+      border: 1.5px solid var(--turmeric);
+    }
+    .order-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .order-row:last-child { margin-bottom: 0; border-top: 1px dashed var(--turmeric); padding-top: 8px; margin-top: 4px; }
+    .order-key { font-size: 0.85rem; color: var(--medium-brown); }
+    .order-val { font-size: 0.88rem; font-weight: 600; color: var(--deep-brown); }
+    .order-total { font-family: var(--font-head); font-size: 1.5rem; font-weight: 900; color: var(--saffron); }
+
+    .submit-btn {
+      width: 100%; padding: 16px;
+      font-family: var(--font-body); font-size: 1.05rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--rose) 100%);
+      color: white; border: none; border-radius: 50px;
+      cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 8px 24px rgba(255,107,0,0.35);
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(255,107,0,0.45); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* SUCCESS STATE */
+    .success-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(255,240,220,0.97);
+      align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+      padding: 2rem;
+    }
+    .success-overlay.show { display: flex; }
+    .success-icon { font-size: 5rem; margin-bottom: 1rem; animation: pulse 2s infinite; }
+    .success-overlay h2 {
+      font-family: var(--font-head); font-size: 2.5rem; color: var(--deep-brown); margin-bottom: 0.5rem;
+    }
+    .success-overlay p { font-size: 1rem; color: var(--medium-brown); max-width: 420px; line-height: 1.7; }
+    .booking-id {
+      background: white; border-radius: var(--radius-sm);
+      padding: 12px 24px; margin: 1.5rem 0;
+      font-family: var(--font-head); font-size: 1.3rem; font-weight: 900;
+      color: var(--saffron); box-shadow: var(--shadow-card);
+    }
+
+    @media (max-width: 900px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .form-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><span>🍛</span> Samayal Thali</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="booking.html" class="active">Book Plan</a></li>
+    <li><a href="admin.html">Admin</a></li>
+    <li><a href="booking.html" class="nav-cta">Subscribe Now</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>🍽️ Book Your Meal Plan</h1>
+  <p>Subscribe in 2 minutes. Cancel anytime. First week 10% off!</p>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-icon">🎉</div>
+  <h2>Booking Confirmed!</h2>
+  <div class="booking-id" id="booking-id-display">BK123456</div>
+  <p id="success-details">Your meal plan has been booked. We'll contact you on your phone to confirm delivery details.</p>
+  <div style="display:flex;gap:12px;margin-top:1.5rem;flex-wrap:wrap;justify-content:center;">
+    <a href="menu.html" class="btn btn-secondary">📋 View Menu</a>
+    <a href="index.html" class="btn btn-primary">🏠 Back to Home</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="booking-layout">
+
+    <!-- LEFT: PLAN + PREF -->
+    <div>
+      <!-- PLAN SELECTION -->
+      <div class="plan-selector-title">1. Choose Your Plan</div>
+      <div class="plan-options" id="plan-options"></div>
+
+      <!-- PREFERENCE -->
+      <div class="plan-selector-title">2. Meal Preference</div>
+      <div class="pref-toggle">
+        <button class="pref-btn selected-veg" id="pref-veg" onclick="setPref('veg')">🟢 Vegetarian</button>
+        <button class="pref-btn" id="pref-nonveg" onclick="setPref('nonveg')">🔴 Non-Vegetarian</button>
+      </div>
+
+      <!-- MENU PREVIEW -->
+      <div class="plan-selector-title">3. Today's Preview</div>
+      <div style="background:white;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow-card);">
+        <p style="font-size:0.85rem;color:var(--medium-brown);margin-bottom:1rem;">Monday's Menu for your selected preference:</p>
+        <div id="menu-preview"></div>
+        <a href="menu.html" style="font-size:0.85rem;color:var(--saffron);font-weight:600;text-decoration:none;margin-top:1rem;display:inline-block;">
+          See full 7-day menu →
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT: FORM -->
+    <div class="form-card">
+      <h3>📝 Your Details</h3>
+
+      <!-- ORDER SUMMARY -->
+      <div class="order-summary">
+        <div class="order-row">
+          <span class="order-key">Plan</span>
+          <span class="order-val" id="sum-plan">Healthy Plan</span>
+        </div>
+        <div class="order-row">
+          <span class="order-key">Preference</span>
+          <span class="order-val" id="sum-pref">Vegetarian</span>
+        </div>
+        <div class="order-row">
+          <span class="order-key">Meals</span>
+          <span class="order-val" id="sum-meals">3 meals/day</span>
+        </div>
+        <div class="order-row">
+          <span class="order-key">Total</span>
+          <span class="order-total" id="sum-price">₹3,000/mo</span>
+        </div>
+      </div>
+
+      <!-- FORM FIELDS -->
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-input" id="f-name" placeholder="Eg: Priya Rajan"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number *</label>
+        <input type="tel" class="form-input" id="f-phone" placeholder="10-digit number" maxlength="10"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date *</label>
+        <input type="date" class="form-input" id="f-date"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Area / City *</label>
+        <input type="text" class="form-input" id="f-area" placeholder="Eg: Anna Nagar, Chennai"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Address</label>
+        <input type="text" class="form-input" id="f-address" placeholder="Door/flat number, street…"/>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitBooking()">
+        🍛 Confirm My Subscription
+      </button>
+      <p style="font-size:0.78rem;color:var(--light-brown);text-align:center;margin-top:10px;">
+        No advance payment needed · Cancel anytime
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🍛 Samayal Thali</div>
+  <p>Authentic Tamil Nadu meals, delivered with love.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a><a href="menu.html">Menu</a>
+    <a href="booking.html">Book Plan</a><a href="admin.html">Admin</a>
+  </div>
+  <p style="font-size:0.8rem;margin-top:1rem;opacity:0.5;">© 2025 Samayal Thali.</p>
+</footer>
+
+<script src="js/menu.js"></script>
+<script src="js/storage.js"></script>
+<script>
+  let selectedPlan = 'healthy';
+  let selectedPref = 'veg';
+
+  // Pre-select from URL param
+  const urlPlan = new URLSearchParams(location.search).get('plan');
+  if (urlPlan && ['basic','healthy','choice'].includes(urlPlan)) selectedPlan = urlPlan;
+
+  // Set min date = today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').setAttribute('min', today);
+
+  // Render plan options
+  function renderPlans() {
+    document.getElementById('plan-options').innerHTML = PLANS.map(p => `
+      <div class="plan-option ${p.id === selectedPlan ? 'selected' : ''}" onclick="selectPlan('${p.id}','${p.name}',${p.price},'${p.meals}')">
+        <div class="plan-option-radio"></div>
+        <div class="plan-option-icon">${p.icon}</div>
+        <div class="plan-option-info">
+          <div class="plan-option-name">
+            ${p.name}
+            ${p.popular ? '<span class="popular-pill">POPULAR</span>' : ''}
+          </div>
+          <div class="plan-option-meals">${p.meals}</div>
+        </div>
+        <div class="plan-option-price">₹${p.price.toLocaleString('en-IN')}</div>
+      </div>
+    `).join('');
+    updateSummary();
+    renderPreview();
+  }
+
+  function selectPlan(id, name, price, meals) {
+    selectedPlan = id;
+    renderPlans();
+    document.getElementById('sum-plan').textContent = name;
+    document.getElementById('sum-meals').textContent = meals;
+    document.getElementById('sum-price').textContent = '₹' + price.toLocaleString('en-IN') + '/mo';
+  }
+
+  function setPref(pref) {
+    selectedPref = pref;
+    document.getElementById('pref-veg').className = 'pref-btn' + (pref==='veg'?' selected-veg':'');
+    document.getElementById('pref-nonveg').className = 'pref-btn' + (pref==='nonveg'?' selected-nonveg':'');
+    document.getElementById('sum-pref').textContent = pref === 'veg' ? 'Vegetarian' : 'Non-Vegetarian';
+    renderPreview();
+  }
+
+  function updateSummary() {
+    const plan = PLANS.find(p => p.id === selectedPlan);
+    if (plan) {
+      document.getElementById('sum-plan').textContent = plan.name;
+      document.getElementById('sum-meals').textContent = plan.meals;
+      document.getElementById('sum-price').textContent = '₹' + plan.price.toLocaleString('en-IN') + '/mo';
+    }
+  }
+
+  function renderPreview() {
+    const monday = MENU_DATA[selectedPref][0];
+    document.getElementById('menu-preview').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${['breakfast','lunch','dinner'].map(m => `
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span style="font-size:0.72rem;font-weight:700;color:var(--light-brown);min-width:70px;text-transform:uppercase;">${m}</span>
+            <span style="font-size:0.88rem;color:var(--deep-brown);">${monday[m].name}</span>
+          </div>
+        `).join('')}
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span style="font-size:0.72rem;font-weight:700;color:var(--light-brown);min-width:70px;text-transform:uppercase;">Snack</span>
+          <span style="font-size:0.88rem;color:#7B2FB5;">${monday.snack}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function submitBooking() {
+    const name = document.getElementById('f-name').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const date = document.getElementById('f-date').value;
+    const area = document.getElementById('f-area').value.trim();
+    const address = document.getElementById('f-address').value.trim();
+
+    // Reset errors
+    ['f-name','f-phone','f-date','f-area'].forEach(id => {
+      document.getElementById(id).classList.remove('error');
+    });
+
+    const data = { name, phone, startDate: date, area, address, plan: selectedPlan, pref: selectedPref, price: getPlanPrice(selectedPlan) };
+    const err = validateBookingForm(data);
+    if (err) {
+      showToast(err, true);
+      if (!name) document.getElementById('f-name').classList.add('error');
+      if (!phone || !/^\d{10}$/.test(phone)) document.getElementById('f-phone').classList.add('error');
+      if (!date) document.getElementById('f-date').classList.add('error');
+      if (!area) document.getElementById('f-area').classList.add('error');
+      return;
+    }
+
+    const result = saveBooking(data);
+    if (!result.success) { showToast(result.msg, true); return; }
+
+    // Show success
+    document.getElementById('booking-id-display').textContent = result.booking.id;
+    document.getElementById('success-details').textContent =
+      `${name}, your ${getPlanName(selectedPlan)} (${selectedPref === 'veg' ? 'Vegetarian' : 'Non-Veg'}) starts on ${formatDate(date)} in ${area}. We'll call you on ${phone} to confirm.`;
+    document.getElementById('success-overlay').classList.add('show');
+  }
+
+  renderPlans();
+</script>
+</body>
+</html>
